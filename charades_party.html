@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#25105c">
+<title>Charades Party!</title>
+<style>
+:root{--ink:#17102f;--purple:#25105c;--yellow:#ffe45e;--pink:#ff4fa3;--green:#20c96b;--red:#f04452;--white:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--purple);color:var(--white)}
+body{min-height:100svh;background:radial-gradient(circle at 15% 10%,#6937b8 0,transparent 32%),radial-gradient(circle at 90% 85%,#d52b91 0,transparent 30%),var(--purple)}
+button,input{font:inherit}
+.app{width:min(100%,760px);min-height:100svh;margin:auto;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);display:flex;flex-direction:column}
+header{text-align:center;padding:14px 4px 10px}
+h1{font-size:clamp(1.8rem,7vw,3rem);line-height:1.02;margin:0;color:var(--yellow);font-weight:1000;text-shadow:0 4px 0 #8c347d,0 7px 15px #10072e}
+.banner{font-size:clamp(.95rem,3.5vw,1.2rem);font-weight:800;margin-top:7px}
+main{flex:1;display:flex;flex-direction:column}
+.panel{background:#fff;color:var(--ink);border:5px solid var(--yellow);border-radius:26px;padding:clamp(16px,4vw,26px);box-shadow:0 10px 0 #140a39,0 18px 28px #09051c66;margin:8px 0 18px}
+h2{font-size:clamp(1.5rem,5vw,2.1rem);margin:0 0 14px;text-align:center}
+.section-label{display:block;font-size:1.08rem;font-weight:1000;margin:18px 0 9px}
+.name-input{width:100%;border:3px solid #b9a6ef;border-radius:15px;padding:14px;font-size:1.2rem;font-weight:800}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.choice{min-height:74px;border:3px solid #2d1b65;border-radius:17px;background:#eee8ff;color:#25105c;font-weight:1000;font-size:clamp(.9rem,3.3vw,1.12rem);padding:10px 5px;box-shadow:0 4px 0 #b6a3e8;cursor:pointer}
+.choice[aria-pressed="true"]{background:var(--yellow);border-color:#ed9b00;box-shadow:0 4px 0 #c77800;transform:translateY(-2px)}
+.choice small{display:block;font-size:.78em;margin-top:3px}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.category-grid .choice{min-height:60px}
+.primary,.big-button{width:100%;min-height:78px;border:0;border-radius:20px;font-size:clamp(1.2rem,5vw,1.6rem);font-weight:1000;cursor:pointer;box-shadow:0 6px 0 #12082f;color:#fff}
+.primary{background:linear-gradient(135deg,#ff4fa3,#ed267d);margin-top:20px}
+.primary:active,.big-button:active,.choice:active{transform:translateY(3px);box-shadow:0 2px 0 #12082f}
+.note{text-align:center;font-size:.9rem;font-weight:700;opacity:.8;margin:10px 0 0}
+#game{display:none;flex:1;min-height:0}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:1000;font-size:clamp(1rem,4vw,1.25rem);padding:4px 2px 10px}
+.pill{background:var(--yellow);color:var(--ink);padding:9px 13px;border-radius:999px}
+.timer{text-align:center;font-size:clamp(3.6rem,18vw,7rem);font-weight:1000;line-height:1;color:var(--yellow);text-shadow:0 5px 0 #8c347d;margin:5px 0 10px;font-variant-numeric:tabular-nums}
+.timer.urgent{color:#ff6a6a;animation:pulse .55s infinite alternate}
+@keyframes pulse{to{transform:scale(1.05)}}
+.word-card{flex:1;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fff;color:var(--ink);border:6px solid var(--yellow);border-radius:28px;padding:20px 12px;box-shadow:0 10px 0 #140a39}
+.word-label{font-size:1rem;font-weight:1000;text-transform:uppercase;letter-spacing:.08em;color:#6a42a3}
+#secretWord{font-size:clamp(2.7rem,12vw,6.3rem);line-height:.98;font-weight:1000;overflow-wrap:anywhere;margin:12px 0}
+.hint{font-size:1rem;font-weight:800;color:#5b4a7d}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 12px}
+.big-button{min-height:116px;padding:12px 8px;line-height:1.08}
+.got{background:linear-gradient(150deg,#27df7b,#0aa64f)}
+.skip{background:linear-gradient(150deg,#ff6571,#d9253d)}
+.big-button span{display:block;font-size:.78rem;margin-top:8px}
+#score{display:none;text-align:center}
+.score-number{font-size:clamp(4rem,22vw,8rem);font-weight:1000;line-height:1;color:#ff4fa3;text-shadow:0 5px 0 #ffd84d}
+.rank{font-size:clamp(1.7rem,7vw,2.5rem);font-weight:1000;color:#6b3bb1;margin:12px 0}
+.celebrate{font-size:3rem;margin:4px}
+.hidden{display:none!important}
+@media(max-width:390px){.app{padding-left:11px;padding-right:11px}.panel{padding:14px}.choices{gap:7px}.choice{min-height:68px}.actions{gap:8px}.big-button{min-height:105px}}
+@media(orientation:landscape) and (max-height:520px){header{padding:7px}h1{font-size:1.7rem}.banner{display:none}.timer{font-size:3.2rem;margin:0}.word-card{min-height:120px}#secretWord{font-size:3rem}.big-button{min-height:72px}.game-top{padding-bottom:3px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1 id="partyTitle">Your Name's Charades Party! 🎉</h1>
+  <div class="banner">🤩 Act it out. Guess it fast. Have a blast! 🎈</div>
+</header>
+
+<main>
+<section id="setup" class="panel">
+  <h2>🎮 Set Up Your Game</h2>
+  <label class="section-label" for="playerName">What's your name?</label>
+  <input id="playerName" class="name-input" maxlength="24" placeholder="Your name" autocomplete="off">
+  <span class="section-label">Choose your difficulty</span>
+  <div class="choices" id="difficultyChoices">
+    <button class="choice" data-value="beginner" aria-pressed="true">🌱 Beginner</button>
+    <button class="choice" data-value="hard" aria-pressed="false">🔥 Hard</button>
+    <button class="choice" data-value="extreme" aria-pressed="false">🚀 Extreme<br>Hard</button>
+  </div>
+  <span class="section-label">Choose your round timer</span>
+  <div class="choices" id="timerChoices">
+    <button class="choice" data-value="60" aria-pressed="true">1 Minute<small>60 seconds</small></button>
+    <button class="choice" data-value="90" aria-pressed="false">1 Minute<br>30 Seconds<small>90 seconds</small></button>
+    <button class="choice" data-value="120" aria-pressed="false">2 Minutes<small>120 seconds</small></button>
+  </div>
+  <span class="section-label">Pick a category</span>
+  <div class="category-grid" id="categoryChoices">
+    <button class="choice" data-value="all" aria-pressed="true">🎲 All Categories Mixed</button>
+    <button class="choice" data-value="Brands" aria-pressed="false">🏷️ Brands</button>
+    <button class="choice" data-value="Animals" aria-pressed="false">🐾 Animals</button>
+    <button class="choice" data-value="Scientific Discoveries" aria-pressed="false">🔬 Scientific Discoveries</button>
+    <button class="choice" data-value="Musical Instruments" aria-pressed="false">🎸 Musical Instruments</button>
+    <button class="choice" data-value="Car Brands" aria-pressed="false">🚗 Car Brands</button>
+    <button class="choice" data-value="Music Names" aria-pressed="false">🎵 Music Names</button>
+    <button class="choice" data-value="Movies" aria-pressed="false">🍿 Movies</button>
+    <button class="choice" data-value="Disney Characters" aria-pressed="false">🏰 Disney Characters</button>
+    <button class="choice" data-value="Sports" aria-pressed="false">⚽ Sports</button>
+    <button class="choice" data-value="Emotions" aria-pressed="false">💛 Emotions</button>
+  </div>
+  <button class="primary" id="startBtn">START 10 ROUNDS! 🚀</button>
+  <p class="note">Tip: Hold the phone facing the guessers, above your head.</p>
+</section>
+
+<section id="game">
+  <div class="game-top"><span class="pill" id="roundLabel">Round 1 of 10</span><span class="pill" id="categoryLabel">Animals</span></div>
+  <div class="timer" id="timer">60</div>
+  <div class="word-card">
+    <div class="word-label">🎭 Act this out!</div>
+    <div id="secretWord">DOG</div>
+    <div class="hint">No talking — let your actions do the talking!</div>
+  </div>
+  <div class="actions">
+    <button class="big-button got" id="gotBtn">GOT IT!<span>+1 POINT ✅</span></button>
+    <button class="big-button skip" id="skipBtn">SKIP / PASS<span>⏭️ NEXT WORD</span></button>
+  </div>
+</section>
+
+<section id="score" class="panel">
+  <div class="celebrate">🎉🥳🏆🎊</div>
+  <h2>That's a wrap!</h2>
+  <div class="score-number" id="scoreNumber">8/10</div>
+  <h2 id="scoreMessage">You got 8 out of 10 right!</h2>
+  <div class="rank" id="rank">Charades Superstar! 🌟</div>
+  <p id="scoreDetail">Amazing acting!</p>
+  <button class="primary" id="againBtn">PLAY AGAIN! 🔁</button>
+</section>
+</main>
+</div>
+
+<script>
+const WORDS = {
+beginner: {
+"Brands":["Nike","Adidas","Coca-Cola","McDonald's","Apple","Samsung","Lego","Disney","Pepsi","Google","Amazon","IKEA","Barbie","KitKat","Puma"],
+"Animals":["Dog","Cat","Elephant","Lion","Monkey","Penguin","Rabbit","Giraffe","Frog","Dolphin","Kangaroo","Bear","Duck","Horse","Butterfly"],
+"Scientific Discoveries":["Gravity","Electricity","Penicillin","Vaccination","Radioactivity","DNA","X-rays","Steam engine","Germ theory","Telescope","Microscope","Magnetism","Insulin","Radio waves","Evolution"],
+"Musical Instruments":["Piano","Guitar","Drums","Violin","Flute","Trumpet","Saxophone","Harp","Tambourine","Cello","Ukulele","Keyboard","Cymbals","Recorder","Harmonica"],
+"Car Brands":["Toyota","Honda","Ford","BMW","Audi","Tesla","Mercedes-Benz","Ferrari","Jeep","Volvo","Hyundai","Kia","Nissan","Volkswagen","Porsche"],
+"Music Names":["Happy Birthday","Twinkle Twinkle Little Star","Jingle Bells","Baby Shark","Let It Go","Shake It Off","Roar","Firework","Dynamite","Waka Waka","Count on Me","Believer","Thunder","Dance Monkey","Perfect"],
+"Movies":["Finding Nemo","Toy Story","The Lion King","Frozen","Shrek","Cars","Coco","Up","Moana","Home Alone","Paddington","The Incredibles","Matilda","Harry Potter","The Jungle Book"],
+"Disney Characters":["Mickey Mouse","Minnie Mouse","Donald Duck","Goofy","Cinderella","Ariel","Simba","Elsa","Olaf","Mulan","Aladdin","Genie","Stitch","Dumbo","Tinker Bell"],
+"Sports":["Football","Basketball","Cricket","Tennis","Swimming","Badminton","Volleyball","Baseball","Golf","Hockey","Cycling","Gymnastics","Boxing","Table tennis","Skateboarding"],
+"Emotions":["Happy","Sad","Angry","Excited","Scared","Surprised","Sleepy","Confused","Proud","Shy","Bored","Silly","Nervous","Jealous","Relieved"]
+},
+hard: {
+"Brands":["Lamborghini","Prada","Gucci","Rolex","Starbucks","Nintendo","Spotify","Netflix","Canon","Colgate","Fendi","Porsche Design","Chanel","LEGO Technic","Under Armour"],
+"Animals":["Chameleon","Platypus","Peacock","Flamingo","Meerkat","Porcupine","Octopus","Sloth","Hedgehog","Armadillo","Ostrich","Raccoon","Komodo dragon","Lemur","Narwhal"],
+"Scientific Discoveries":["Higgs boson","CRISPR gene editing","Theory of relativity","Radio telescope","Cosmic microwave background","Continental drift","Black holes","Neutrino","Exoplanets","Quantum mechanics","Ozone hole","Gravitational waves","Periodic table","Neuroplasticity","Plate tectonics"],
+"Musical Instruments":["Didgeridoo","Accordion","Oboe","Bassoon","Bagpipes","Mandolin","Marimba","Theremin","Sitar","Banjo","French horn","Bass guitar","Xylophone","Tabla","Clarinet"],
+"Car Brands":["Maserati","Bugatti","McLaren","Aston Martin","Subaru","Mitsubishi","Škoda","Peugeot","Renault","Citroën","Jaguar","Land Rover","Lexus","Genesis","Alfa Romeo"],
+"Music Names":["Bohemian Rhapsody","Imagine","Viva La Vida","Uptown Funk","Rolling in the Deep","Old Town Road","Blinding Lights","Shape of You","Bad Guy","A Sky Full of Stars","Seven Nation Army","Take On Me","Gangnam Style","What Makes You Beautiful","Dancing Queen"],
+"Movies":["Jurassic Park","The Wizard of Oz","Back to the Future","Jumanji","Ratatouille","WALL-E","The Karate Kid","Mary Poppins","Night at the Museum","The Princess Bride","The Sound of Music","Charlie and the Chocolate Factory","How to Train Your Dragon","The Martian","The Mask"],
+"Disney Characters":["Hercules","Megara","Hades","Pocahontas","Kuzco","Kronk","Rapunzel","Flynn Rider","Baymax","Merida","Jack Skellington","Tiana","Raya","Pumbaa","Esmeralda"],
+"Sports":["Fencing","Archery","Pole vault","Synchronized swimming","Curling","Wrestling","Javelin","High jump","Rowing","Surfing","Squash","Polo","Diving","Weightlifting","Figure skating"],
+"Emotions":["Embarrassed","Frustrated","Amazed","Disappointed","Grateful","Impatient","Suspicious","Determined","Overwhelmed","Hopeful","Guilty","Lonely","Amused","Envious","Triumphant"]
+},
+extreme: {
+"Brands":["Bvlgari","Balenciaga","Bose","Patagonia","Fujifilm","L'Occitane","Häagen-Dazs","Michelin","Salesforce","Whirlpool","Swarovski","Montblanc","Rimowa","Decathlon","Tupperware"],
+"Animals":["Axolotl","Aye-aye","Shoebill","Saiga antelope","Pangolin","Fossa","Quokka","Okapi","Tarsier","Cassowary","Blobfish","Leafy seadragon","Dugong","Secretary bird","Blue-footed booby"],
+"Scientific Discoveries":["CRISPR-Cas9","Hubble deep field","Higgs mechanism","Penicillin resistance","Radio pulsars","Mendelian inheritance","Lagrangian points","Quantum entanglement","Dark matter evidence","Oersted effect","Bose-Einstein condensate","Double-helix structure","Cosmic inflation","Kepler's laws","General relativity"],
+"Musical Instruments":["Glass harmonica","Nyckelharpa","Shamisen","Erhu","Cajón","Ocarina","Didgeridoo","Zither","Kora","Santoor","Bandoneon","Duduk","Hurdy-gurdy","Ondes Martenot","Cuíca"],
+"Car Brands":["Koenigsegg","Pagani","Rimac","Caterham","Morgan","Lotus","Polestar","Lucid Motors","Rivian","Cupra","Dacia","Lancia","Wiesmann","Gumpert","De Tomaso"],
+"Music Names":["Clair de Lune","The Four Seasons","Eine kleine Nachtmusik","The Rite of Spring","Für Elise","Moonlight Sonata","The Entertainer","The Nutcracker Suite","Boléro","Peer Gynt","Canon in D","Ride of the Valkyries","Ode to Joy","Gymnopédie No. 1","Rhapsody in Blue"],
+"Movies":["The Grand Budapest Hotel","Everything Everywhere All at Once","Spirited Away","The Truman Show","Eternal Sunshine of the Spotless Mind","Pan's Labyrinth","The Imitation Game","Interstellar","The Prestige","Life of Pi","Fantastic Mr. Fox","Who Framed Roger Rabbit","The Iron Giant","The Secret Life of Walter Mitty","12 Angry Men"],
+"Disney Characters":["Yzma","Jumba Jookiba","Namaari","Dr. Facilier","Madame Medusa","The Horned King","Eilonwy","Fidget","Shan Yu","Gurgi","Milo Thatch","Kida","King Candy","Sisu","The Blue Fairy"],
+"Sports":["Boccia","Sepak takraw","Biathlon","Modern pentathlon","Trampolining","Steeplechase","Hammer throw","Race walking","Bandy","Luge","Skeleton","Bobsleigh","Taekwondo poomsae","Kabaddi","Orienteering"],
+"Emotions":["Melancholy","Awe","Apprehension","Bittersweet","Resentment","Nostalgia","Elation","Apathy","Contempt","Vulnerability","Exasperation","Serenity","Ambivalence"," ಆಶ","Anticipation"]
+}
+};
+// Replace an intentionally unusual entry with a standard emotion word.
+WORDS.extreme.Emotions[13] = "Astonishment";
+
+let difficulty="beginner", secondsPerRound=60, chosenCategory="all";
+let rounds=[], roundIndex=0, score=0, remaining=60, interval=null, ticking=false, audioCtx=null, lastTick=-1;
+
+const $ = id => document.getElementById(id);
+function choose(group, callback){
+  $(group).addEventListener("click", e=>{
+    const btn=e.target.closest("button[data-value]"); if(!btn)return;
+    $(group).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+    callback(btn.dataset.value);
+  });
+}
+choose("difficultyChoices",v=>difficulty=v);
+choose("timerChoices",v=>secondsPerRound=Number(v));
+choose("categoryChoices",v=>chosenCategory=v);
+
+$("playerName").addEventListener("input",()=>{
+  const name=$("playerName").value.trim() || "Your Name";
+  $("partyTitle").textContent=name+"'s Charades Party! 🎉";
+});
+
+function sound(type){
+  try{
+    audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    const now=audioCtx.currentTime, osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    const presets={
+      tick:{freq:880,end:660,duration:.09,wave:"square",volume:.07},
+      got:{freq:523,end:1047,duration:.55,wave:"sine",volume:.18},
+      buzz:{freq:180,end:75,duration:.7,wave:"sawtooth",volume:.2}
+    }[type];
+    osc.type=presets.wave; osc.frequency.setValueAtTime(presets.freq,now);
+    osc.frequency.exponentialRampToValueAtTime(presets.end,now+presets.duration);
+    gain.gain.setValueAtTime(presets.volume,now);
+    gain.gain.exponentialRampToValueAtTime(.001,now+presets.duration);
+    osc.start(now); osc.stop(now+presets.duration);
+    if(type==="got"){
+      const o2=audioCtx.createOscillator(),g2=audioCtx.createGain();
+      o2.connect(g2);g2.connect(audioCtx.destination);o2.type="sine";
+      o2.frequency.setValueAtTime(784,now+.12);o2.frequency.exponentialRampToValueAtTime(1568,now+.48);
+      g2.gain.setValueAtTime(.12,now+.12);g2.gain.exponentialRampToValueAtTime(.001,now+.55);
+      o2.start(now+.12);o2.stop(now+.56);
+    }
+  }catch(e){/* Sound is an enhancement; the game still works if unavailable. */}
+}
+function makeRounds(){
+  const pool=[];
+  const categories=chosenCategory==="all"?Object.keys(WORDS[difficulty]):[chosenCategory];
+  categories.forEach(category=>WORDS[difficulty][category].forEach(word=>pool.push({category,word})));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  return pool.slice(0,10);
+}
+function startGame(){
+  clearInterval(interval); rounds=makeRounds();roundIndex=0;score=0;
+  $("setup").style.display="none";$("score").style.display="none";$("game").style.display="flex";
+  nextRound();
+}
+function renderTimer(){
+  $("timer").textContent=remaining;
+  $("timer").classList.toggle("urgent",remaining<=10);
+}
+function nextRound(){
+  clearInterval(interval);
+  if(roundIndex>=10){showScore();return;}
+  const item=rounds[roundIndex];remaining=secondsPerRound;lastTick=-1;
+  $("roundLabel").textContent=`Round ${roundIndex+1} of 10`;
+  $("categoryLabel").textContent=item.category;
+  $("secretWord").textContent=item.word;
+  renderTimer();
+  interval=setInterval(()=>{
+    remaining--;renderTimer();
+    if(remaining<=10 && remaining>0 && remaining!==lastTick){sound("tick");lastTick=remaining;}
+    if(remaining<=0){clearInterval(interval);sound("buzz");setTimeout(()=>{roundIndex++;nextRound();},850);}
+  },1000);
+}
+function answer(correct){
+  if(roundIndex>=10)return;
+  clearInterval(interval);
+  if(correct){score++;sound("got");}
+  roundIndex++;nextRound();
+}
+function showScore(){
+  clearInterval(interval);$("game").style.display="none";$("score").style.display="block";
+  $("scoreNumber").textContent=score+"/10";
+  $("scoreMessage").textContent=`You got ${score} out of 10 right!`;
+  let rank,detail;
+  if(score===10){rank="LEGENDARY CHAMPION! 🏆";detail="A perfect game — your acting skills are out of this world!";}
+  else if(score>=8){rank="CHARADES SUPERSTAR! 🌟";detail="Fantastic guessing and brilliant acting!";}
+  else if(score>=5){rank="RISING STAR! 🎭";detail="Great fun! You're becoming a charades pro!";}
+  else{rank="BRAVE PERFORMER! 🎈";detail="Every round was a win for fun. Ready for a rematch?";}
+  $("rank").textContent=rank;$("scoreDetail").textContent=detail;
+}
+$("startBtn").addEventListener("click",startGame);
+$("gotBtn").addEventListener("click",()=>answer(true));
+$("skipBtn").addEventListener("click",()=>answer(false));
+$("againBtn").addEventListener("click",()=>{
+  $("score").style.display="none";$("setup").style.display="block";
+});
+</script>
+</body>
+</html>
